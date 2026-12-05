@@ -1,5 +1,7 @@
 # HM4mint 3b: Lineare Algebra
 
+[![CI](https://github.com/adel-ozturk/hm4mint-3b/actions/workflows/ci.yml/badge.svg)](https://github.com/adel-ozturk/hm4mint-3b/actions/workflows/ci.yml)
+
 **Live:** https://adel-ozturk.github.io/hm4mint-3b/
 
 > **English summary:** An offline-capable Progressive Web App for the HM4mint.nrw linear algebra course (RWTH / NRW). It tracks progress across 14 interim exams (92 tasks, 269 linked videos) against the 80 % admission threshold, computes a weekly study plan from deadlines, and includes interactive HTML5 Canvas visualizers for 2x2 matrices and eigenvalues, complex roots, Gram-Schmidt, and series. Plain JavaScript with no build step; state lives in `localStorage` with optional cross-device sync via a private GitHub Gist.
@@ -39,7 +41,9 @@ Für den Abgleich zwischen PC und Android gibt es in der Seitenleiste den Bereic
 - `index.html`, `manifest.webmanifest`, `sw.js`: Einstiegspunkt, PWA-Manifest und Offline-Cache
 - `styles/app.css`: Layout und Hell/Dunkel-Themes
 - `data/`: Kursdaten (`part1.js`, `part2.js`, `part3b.js`) und Spickzettel-Blöcke (`cheatsheet.js`)
-- `js/`: Zustandsverwaltung (`store.js`), Gist-Sync (`sync.js`), Canvas-Plots (`visualizers.js`) und Oberfläche (`app.js`)
+- `js/`: Zustandsverwaltung (`store.js`), Gist-Sync (`sync.js`), reine Rechenlogik (`math.js`), Canvas-Plots (`visualizers.js`) und Oberfläche (`app.js`)
+- `tests/`: Unit-Tests (`node --test tests/*.test.js`, ohne externe Abhängigkeiten)
+- `.github/workflows/ci.yml`: automatische Testausführung bei Push/PR auf `main`
 - `DESIGN.md`: Farb- und Typografie-Festlegungen
 - `docs/screenshots/`: Screenshots für diese README
 

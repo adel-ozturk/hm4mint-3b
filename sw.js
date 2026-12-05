@@ -1,4 +1,4 @@
-const CACHE_NAME = "hm4mint-3b-v5";
+const CACHE_NAME = "hm4mint-3b-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const ASSETS = [
   "./data/cheatsheet.js",
   "./js/store.js",
   "./js/sync.js",
+  "./js/math.js",
   "./js/visualizers.js",
   "./js/app.js"
 ];

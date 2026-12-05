@@ -2,6 +2,8 @@
   "use strict";
 
   var NS = (global.HM4MINT = global.HM4MINT || {});
+  var M = NS.math;
+  var fmt = M.fmt;
 
   function getThemeColors() {
     var cs = global.getComputedStyle(document.documentElement);
@@ -130,11 +132,6 @@
     }
   }
 
-  function fmt(n) {
-    if (Math.abs(n) < 1e-6) return "0.00";
-    return n.toFixed(2);
-  }
-
   function renderMatrixLab(canvas, params) {
     var setup = setupHiDPI(canvas);
     if (!setup) return null;
@@ -147,10 +144,11 @@
     var cx = origin.cx;
     var cy = origin.cy;
 
-    var a = Number(params.a);
-    var b = Number(params.b);
-    var c = Number(params.c);
-    var d = Number(params.d);
+    var info = M.analyzeMatrix(params.a, params.b, params.c, params.d);
+    var a = info.a;
+    var b = info.b;
+    var c = info.c;
+    var d = info.d;
 
     function toPx(x, y) {
       return [cx + x * scale, cy - y * scale];
@@ -197,64 +195,32 @@
     drawArrow(ctx, cx, cy, t1[0], t1[1], colors.accent, 2.2, "A·e₁", colors);
     drawArrow(ctx, cx, cy, t3[0], t3[1], colors.warn, 2.2, "A·e₂", colors);
 
-    var tr = a + d;
-    var det = a * d - b * c;
-    var disc = tr * tr - 4 * det;
-    var rank = Math.abs(det) > 1e-6 ? 2 : (Math.abs(a) + Math.abs(b) + Math.abs(c) + Math.abs(d) > 1e-6 ? 1 : 0);
-
-    var eigenInfo = "";
-    if (disc >= -1e-7) {
-      var s = Math.sqrt(Math.max(0, disc));
-      var l1 = (tr + s) / 2;
-      var l2 = (tr - s) / 2;
-      eigenInfo = "λ₁ = " + fmt(l1) + ", λ₂ = " + fmt(l2) + " (reell)";
-
-      [l1, l2].forEach(function (lam, idx) {
-        var vx, vy;
-        if (Math.abs(b) > 1e-5 || Math.abs(a - lam) > 1e-5) {
-          vx = b;
-          vy = lam - a;
-          if (Math.hypot(vx, vy) < 1e-5) {
-            vx = lam - d;
-            vy = c;
-          }
-        } else if (Math.abs(c) > 1e-5 || Math.abs(d - lam) > 1e-5) {
-          vx = lam - d;
-          vy = c;
-        } else {
-          vx = idx === 0 ? 1 : 0;
-          vy = idx === 0 ? 0 : 1;
-        }
-        var norm = Math.hypot(vx, vy);
-        if (norm > 1e-6) {
-          vx /= norm;
-          vy /= norm;
-          var eStart = toPx(-2.6 * vx, -2.6 * vy);
-          var eEnd = toPx(2.6 * vx, 2.6 * vy);
-          ctx.save();
-          ctx.strokeStyle = colors.ok;
-          ctx.setLineDash([5, 4]);
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.moveTo(eStart[0], eStart[1]);
-          ctx.lineTo(eEnd[0], eEnd[1]);
-          ctx.stroke();
-          ctx.restore();
-          var evTip = toPx(1.25 * vx, 1.25 * vy);
-          drawArrow(ctx, cx, cy, evTip[0], evTip[1], colors.ok, 1.8, "v" + (idx === 0 ? "₁" : "₂"), colors);
-        }
+    if (info.isReal) {
+      info.eigenvectors.forEach(function (vec, idx) {
+        if (!vec) return;
+        var vx = vec[0];
+        var vy = vec[1];
+        var eStart = toPx(-2.6 * vx, -2.6 * vy);
+        var eEnd = toPx(2.6 * vx, 2.6 * vy);
+        ctx.save();
+        ctx.strokeStyle = colors.ok;
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(eStart[0], eStart[1]);
+        ctx.lineTo(eEnd[0], eEnd[1]);
+        ctx.stroke();
+        ctx.restore();
+        var evTip = toPx(1.25 * vx, 1.25 * vy);
+        drawArrow(ctx, cx, cy, evTip[0], evTip[1], colors.ok, 1.8, "v" + (idx === 0 ? "₁" : "₂"), colors);
       });
-    } else {
-      var re = tr / 2;
-      var im = Math.sqrt(-disc) / 2;
-      eigenInfo = "λ₁,₂ = " + fmt(re) + " ± " + fmt(im) + "i (komplex)";
     }
 
     return {
-      det: fmt(det),
-      trace: fmt(tr),
-      rank: rank,
-      eigenInfo: eigenInfo
+      det: fmt(info.det),
+      trace: fmt(info.trace),
+      rank: info.rank,
+      eigenInfo: info.eigenInfo
     };
   }
 
@@ -270,11 +236,10 @@
     var cx = origin.cx;
     var cy = origin.cy;
 
-    var re = Number(params.re);
-    var im = Number(params.im);
-    var n = Math.max(2, Math.min(8, Math.round(Number(params.n) || 3)));
-    var r = Math.hypot(re, im);
-    var phi = Math.atan2(im, re);
+    var info = M.analyzeComplexRoots(params.re, params.im, params.n);
+    var re = info.re;
+    var im = info.im;
+    var r = info.r;
 
     function toPx(x, y) {
       return [cx + x * scale, cy - y * scale];
@@ -289,47 +254,42 @@
     ctx.stroke();
 
     if (r > 0.05) {
-      var rootR = Math.pow(r, 1 / n);
       ctx.strokeStyle = colors.ok;
       ctx.globalAlpha = 0.55;
       ctx.beginPath();
-      ctx.arc(cx, cy, rootR * scale, 0, Math.PI * 2);
+      ctx.arc(cx, cy, info.rootRadius * scale, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
 
-    if (r > 0.02) {
-      var rootRad = Math.pow(r, 1 / n);
+    if (info.roots.length > 0) {
       ctx.save();
       ctx.strokeStyle = colors.ok;
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      for (var k = 0; k < n; k++) {
-        var ang = (phi + 2 * Math.PI * k) / n;
-        var pt = toPx(rootRad * Math.cos(ang), rootRad * Math.sin(ang));
+      info.roots.forEach(function (rt, k) {
+        var pt = toPx(rt.re, rt.im);
         if (k === 0) ctx.moveTo(pt[0], pt[1]);
         else ctx.lineTo(pt[0], pt[1]);
-      }
+      });
       ctx.closePath();
       ctx.stroke();
       ctx.restore();
 
-      for (var j = 0; j < n; j++) {
-        var a2 = (phi + 2 * Math.PI * j) / n;
-        var px2 = toPx(rootRad * Math.cos(a2), rootRad * Math.sin(a2));
-        drawArrow(ctx, cx, cy, px2[0], px2[1], colors.ok, 1.7, "w" + j, colors);
-      }
+      info.roots.forEach(function (rt) {
+        var px2 = toPx(rt.re, rt.im);
+        drawArrow(ctx, cx, cy, px2[0], px2[1], colors.ok, 1.7, "w" + rt.k, colors);
+      });
     }
 
     var zPt = toPx(re, im);
     drawArrow(ctx, cx, cy, zPt[0], zPt[1], colors.accent, 2.4, "z", colors);
 
-    var deg = ((phi * 180) / Math.PI + 360) % 360;
     return {
       r: fmt(r),
-      phiRad: fmt(phi),
-      phiDeg: deg.toFixed(1) + "°",
-      rootRadius: r > 0.02 ? fmt(Math.pow(r, 1 / n)) : "0.00"
+      phiRad: fmt(info.phi),
+      phiDeg: info.deg.toFixed(1) + "°",
+      rootRadius: info.roots.length > 0 ? fmt(info.rootRadius) : "0.00"
     };
   }
 
@@ -349,6 +309,7 @@
     var v1y = Number(params.v1y);
     var v2x = Number(params.v2x);
     var v2y = Number(params.v2y);
+    var gs = M.gramSchmidt2D(v1x, v1y, v2x, v2y);
 
     function toPx(x, y) {
       return [cx + x * scale, cy - y * scale];
@@ -363,26 +324,17 @@
     ctx.stroke();
     ctx.restore();
 
-    var n1 = Math.hypot(v1x, v1y);
     var pV1 = toPx(v1x, v1y);
     var pV2 = toPx(v2x, v2y);
 
     drawArrow(ctx, cx, cy, pV1[0], pV1[1], colors.secondary, 1.8, "v₁", colors);
     drawArrow(ctx, cx, cy, pV2[0], pV2[1], colors.secondary, 1.8, "v₂", colors);
 
-    if (n1 < 1e-5) {
-      return { status: "v₁ darf nicht der Nullvektor sein.", dot: "0.00", independent: false };
+    if (!gs.valid) {
+      return { status: gs.status, dot: "0.00", independent: false };
     }
 
-    var dot = v1x * v2x + v1y * v2y;
-    var coeff = dot / (n1 * n1);
-    var projx = coeff * v1x;
-    var projy = coeff * v1y;
-    var u2x = v2x - projx;
-    var u2y = v2y - projy;
-    var n2 = Math.hypot(u2x, u2y);
-
-    var pProj = toPx(projx, projy);
+    var pProj = toPx(gs.proj.x, gs.proj.y);
     ctx.save();
     ctx.strokeStyle = colors.warn;
     ctx.setLineDash([4, 4]);
@@ -395,30 +347,26 @@
 
     drawArrow(ctx, cx, cy, pProj[0], pProj[1], colors.warn, 1.8, "proj", colors);
 
-    var q1x = v1x / n1;
-    var q1y = v1y / n1;
-    var pQ1 = toPx(q1x, q1y);
+    var pQ1 = toPx(gs.q1.x, gs.q1.y);
     drawArrow(ctx, cx, cy, pQ1[0], pQ1[1], colors.accent, 2.3, "q₁", colors);
 
-    if (n2 > 1e-5) {
-      var q2x = u2x / n2;
-      var q2y = u2y / n2;
-      var pQ2 = toPx(q2x, q2y);
+    if (gs.independent) {
+      var pQ2 = toPx(gs.q2.x, gs.q2.y);
       drawArrow(ctx, cx, cy, pQ2[0], pQ2[1], colors.ok, 2.3, "q₂", colors);
       return {
-        status: "Linear unabhängig (ONB erzeugt)",
-        dot: fmt(q1x * q2x + q1y * q2y),
+        status: gs.status,
+        dot: fmt(gs.dot),
         independent: true,
-        q1: "(" + fmt(q1x) + ", " + fmt(q1y) + ")",
-        q2: "(" + fmt(q2x) + ", " + fmt(q2y) + ")"
+        q1: "(" + fmt(gs.q1.x) + ", " + fmt(gs.q1.y) + ")",
+        q2: "(" + fmt(gs.q2.x) + ", " + fmt(gs.q2.y) + ")"
       };
     }
 
     return {
-      status: "Linear abhängig (u₂ = 0)",
+      status: gs.status,
       dot: "0.00",
       independent: false,
-      q1: "(" + fmt(q1x) + ", " + fmt(q1y) + ")",
+      q1: "(" + fmt(gs.q1.x) + ", " + fmt(gs.q1.y) + ")",
       q2: "–"
     };
   }
@@ -431,9 +379,8 @@
     var h = setup.h;
     var colors = getThemeColors();
 
-    var mode = params.mode || "geom";
-    var q = Number(params.q);
-    var N = Math.max(4, Math.min(40, Math.round(Number(params.n) || 18)));
+    var series = M.computeSeries(params.mode, params.q, params.n);
+    var N = series.n;
 
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, w, h);
@@ -445,34 +392,17 @@
     var plotW = w - padL - padR;
     var plotH = h - padT - padB;
 
-    var sums = [];
-    var acc = 0;
-    for (var k = 1; k <= N; k++) {
-      var term = 0;
-      if (mode === "geom") {
-        term = Math.pow(q, k - 1);
-      } else if (mode === "alt") {
-        term = (k % 2 === 1 ? 1 : -1) / k;
-      } else {
-        term = 1 / Math.pow(k, Math.max(0.3, q));
-      }
-      acc += term;
-      sums.push(acc);
-    }
-
+    var sums = series.sums;
     var minY = 0;
     var maxY = 1;
     sums.forEach(function (v) {
       if (v < minY) minY = v;
       if (v > maxY) maxY = v;
     });
-    var limitVal = null;
-    if (mode === "geom" && Math.abs(q) < 1) {
-      limitVal = 1 / (1 - q);
+    var limitVal = series.limitVal;
+    if (limitVal !== null && isFinite(limitVal)) {
       if (limitVal < minY) minY = limitVal;
       if (limitVal > maxY) maxY = limitVal;
-    } else if (mode === "alt") {
-      limitVal = Math.LN2;
     }
 
     var span = Math.max(0.5, maxY - minY);
@@ -544,18 +474,9 @@
     ctx.fillText("1", padL, h - 10);
     ctx.fillText("N = " + N, w - padR - 42, h - 10);
 
-    var convText = "";
-    if (mode === "geom") {
-      convText = Math.abs(q) < 1 ? "Konvergent gegen " + fmt(1 / (1 - q)) : "Divergent (|q| ≥ 1)";
-    } else if (mode === "alt") {
-      convText = "Konvergent gegen ln(2) ≈ 0.69";
-    } else {
-      convText = q > 1 ? "Konvergent (p = " + fmt(q) + " > 1)" : "Divergent (p = " + fmt(q) + " ≤ 1)";
-    }
-
     return {
-      partialSum: fmt(sums[sums.length - 1]),
-      limitText: convText
+      partialSum: fmt(series.partialSum),
+      limitText: series.limitText
     };
   }
 
