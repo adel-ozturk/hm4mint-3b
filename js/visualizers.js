@@ -46,7 +46,7 @@
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Fine coordinate grid
+    // grid
     ctx.lineWidth = 1;
     ctx.strokeStyle = colors.grid;
     ctx.beginPath();
@@ -64,7 +64,7 @@
     }
     ctx.stroke();
 
-    // Principal axes
+    // axes
     ctx.strokeStyle = colors.axis;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
@@ -74,7 +74,7 @@
     ctx.lineTo(cx, h);
     ctx.stroke();
 
-    // Tick labels
+    // ticks
     ctx.fillStyle = colors.axis;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
     for (var tx = -3; tx <= 3; tx++) {
@@ -92,7 +92,7 @@
       }
     }
 
-    // Axis titles
+    // axis labels
     ctx.font = "500 11px ui-sans-serif, system-ui, -apple-system, sans-serif";
     ctx.fillText(xLabel || "x", w - 22, cy - 8);
     ctx.fillText(yLabel || "y", cx + 8, 15);
@@ -154,7 +154,7 @@
       return [cx + x * scale, cy - y * scale];
     }
 
-    // Reference unit square
+    // unit square
     var p0 = toPx(0, 0);
     var p1 = toPx(1, 0);
     var p2 = toPx(1, 1);
@@ -172,7 +172,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // Transformed parallelogram
+    // transformed unit square
     var t1 = toPx(a, c);
     var t2 = toPx(a + b, c + d);
     var t3 = toPx(b, d);
@@ -426,7 +426,7 @@
     }
     ctx.stroke();
 
-    // Axes frame
+    // plot frame
     ctx.strokeStyle = colors.axis;
     ctx.lineWidth = 1.1;
     ctx.beginPath();

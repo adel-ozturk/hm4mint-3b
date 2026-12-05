@@ -89,7 +89,7 @@
           }
         }
       } catch (e) {
-        // Ignore malformed legacy state
+        // skip corrupted v1 data
       }
     }
 
@@ -194,7 +194,7 @@
       try {
         fn(snapshot);
       } catch (e) {
-        // Keep listener loop resilient
+        // one failing listener should not block the rest
       }
     });
   }

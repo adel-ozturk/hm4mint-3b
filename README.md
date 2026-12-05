@@ -4,13 +4,19 @@
 
 **Live:** https://adel-ozturk.github.io/hm4mint-3b/
 
-> **English summary:** An offline-capable Progressive Web App for the HM4mint.nrw linear algebra course (RWTH / NRW). It tracks progress across 14 interim exams (92 tasks, 269 linked videos) against the 80 % admission threshold, computes a weekly study plan from deadlines, and includes interactive HTML5 Canvas visualizers for 2x2 matrices and eigenvalues, complex roots, Gram-Schmidt, and series. Plain JavaScript with no build step; state lives in `localStorage` with optional cross-device sync via a private GitHub Gist.
+> **English summary:** Offline-capable Progressive Web App for the HM4mint.nrw linear algebra course (RWTH / NRW). It tracks 14 interim exams (92 tasks, 269 linked videos) against the 80 % admission threshold, calculates a weekly study schedule from deadlines, and plots 2x2 matrices, eigenvalues, complex roots, Gram-Schmidt orthogonalization, and series on HTML5 Canvas. Runs in plain JavaScript without a build step, storing progress in `localStorage` with optional private GitHub Gist sync.
 
 ![Course overview with task tracking](docs/screenshots/overview.png)
 
-| Math lab: 2x2 matrix & eigenvalues | Study plan & deadlines |
-| :---: | :---: |
-| ![Interactive matrix and eigenvalue visualizer](docs/screenshots/lab.png) | ![Study plan computed from deadlines](docs/screenshots/plan.png) |
+*Course overview with task and video tracking.*
+
+![Interactive matrix and eigenvalue visualizer](docs/screenshots/lab.png)
+
+*Math lab: 2x2 matrix and eigenvalue visualizer.*
+
+![Study plan computed from deadlines](docs/screenshots/plan.png)
+
+*Study plan calculated from exam deadlines.*
 
 Web-App für den Online-Kurs HM4mint.nrw (Vertiefung 3b: Lineare Algebra). Sie deckt Teil 1, Teil 2 und Teil 3b ab und läuft ohne Build-Schritt direkt im Browser oder als installierbare Offline-App.
 
@@ -44,7 +50,6 @@ Für den Abgleich zwischen PC und Android gibt es in der Seitenleiste den Bereic
 - `js/`: Zustandsverwaltung (`store.js`), Gist-Sync (`sync.js`), reine Rechenlogik (`math.js`), Canvas-Plots (`visualizers.js`) und Oberfläche (`app.js`)
 - `tests/`: Unit-Tests (`node --test tests/*.test.js`, ohne externe Abhängigkeiten)
 - `.github/workflows/ci.yml`: automatische Testausführung bei Push/PR auf `main`
-- `DESIGN.md`: Farb- und Typografie-Festlegungen
 - `docs/screenshots/`: Screenshots für diese README
 
 ## Lizenz

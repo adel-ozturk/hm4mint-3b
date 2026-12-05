@@ -26,7 +26,7 @@
     try {
       if (global.localStorage) global.localStorage.setItem(key, val);
     } catch (e) {
-      // Ignore storage errors
+      // localStorage can throw in private mode
     }
   }
 
@@ -57,7 +57,7 @@
       try {
         fn(snap);
       } catch (e) {
-        // Ignore listener errors
+        // isolate listener failures
       }
     });
   }
@@ -315,7 +315,7 @@
           notify();
         })
         .catch(function () {
-          // Keep local edits intact; user can manually retry when back online
+          // keep local state so the user can retry later
         });
     }, 1500);
   }
