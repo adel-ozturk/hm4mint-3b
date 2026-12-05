@@ -287,12 +287,19 @@
 
     updateSettings: function (patch) {
       if (!patch || typeof patch !== "object") return;
+      var candidate = clone(state);
       Object.keys(patch).forEach(function (k) {
-        if (k in state.settings) {
-          state.settings[k] = patch[k];
+        if (k in candidate.settings) {
+          candidate.settings[k] = patch[k];
         }
       });
-      state = sanitizeState(state);
+      var next = sanitizeState(candidate);
+      Object.keys(patch).forEach(function (k) {
+        if (k in state.settings && candidate.settings[k] !== next.settings[k]) {
+          next.settings[k] = state.settings[k];
+        }
+      });
+      state = next;
       saveState(state);
       notify();
     },
